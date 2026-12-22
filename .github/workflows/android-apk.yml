@@ -61,6 +61,7 @@ jobs:
           curl --fail --location --retry 3 \
             https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt \
             --output bin/LGPL-2.1.txt
+      - run: pip install pillow
       - name: Run project tests
         run: python -m unittest discover -s tests -v
       - name: Build debug APK
