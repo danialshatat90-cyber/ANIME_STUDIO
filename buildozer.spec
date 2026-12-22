@@ -1,4 +1,5 @@
 [app]
+android.accept_sdk_license = True
 title = ANIME STUDIO AI
 package.name = animestudioai
 package.domain = com.animestudio
@@ -14,7 +15,6 @@ android.api = 35
 android.minapi = 28
 android.ndk = 25b
 android.archs = arm64-v8a
-android.accept_sdk_license = True
 android.allow_backup = False
 p4a.branch = develop
 
