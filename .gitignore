@@ -1,0 +1,9 @@
+.buildozer/
+bin/*
+!bin/ffmpeg
+!bin/ffprobe
+!bin/FFMPEG-LICENSE.md
+!bin/LGPL-2.1.txt
+__pycache__/
+*.py[cod]
+production/

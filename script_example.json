@@ -1,0 +1,27 @@
+{
+ "title": "المدينة الغارقة",
+ "summary": "سامي يكتشف مدينة تحت البحر",
+ "characters": [
+  {
+   "name": "Sami",
+   "look": "teenage boy, short black hair, red scarf"
+  }
+ ],
+ "shots": [
+  {
+   "seconds": 4,
+   "visual": "Sami looks down at glowing towers under the sea",
+   "characters": [
+    "Sami"
+   ],
+   "dialogue": "ما هذا؟ مدينة تحت البحر!",
+   "location": "Sea"
+  }
+ ],
+ "locations": [
+  {
+   "name": "Sea",
+   "look": "deep blue underwater city with glowing towers"
+  }
+ ]
+}

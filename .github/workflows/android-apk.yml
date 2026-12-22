@@ -1,0 +1,72 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - '**.py'
+      - 'buildozer.spec'
+      - '.github/workflows/android-apk.yml'
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf libtool pkg-config \
+            zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake \
+            libffi-dev libssl-dev build-essential
+      - name: Install Buildozer
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install buildozer cython==0.29.36
+      - name: Fetch LGPL Android ARM64 FFmpeg tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p bin
+          curl --fail --location --retry 3 \
+            https://codeload.github.com/hzw1199/Android-FFmpeg-Prebuilt/zip/refs/heads/main \
+            --output /tmp/android-ffmpeg.zip
+          python - <<'PY'
+          import zipfile
+          archive = zipfile.ZipFile('/tmp/android-ffmpeg.zip')
+          for name in ('ffmpeg', 'ffprobe'):
+              matches = [n for n in archive.namelist() if n.endswith(f'/ffmpeg-9.0/bin/{name}')]
+              if len(matches) != 1:
+                  raise SystemExit(f'Expected exactly one Android ARM64 {name}, got {matches}')
+              with archive.open(matches[0]) as src, open(f'bin/{name}', 'wb') as dst:
+                  dst.write(src.read())
+          licenses = [n for n in archive.namelist() if n.endswith('/LICENSE.md')]
+          if not licenses:
+              raise SystemExit('FFmpeg license file missing')
+          with archive.open(licenses[0]) as src, open('bin/FFMPEG-LICENSE.md', 'wb') as dst:
+              dst.write(src.read())
+          PY
+          chmod 755 bin/ffmpeg bin/ffprobe
+          file bin/ffmpeg bin/ffprobe
+          readelf -h bin/ffmpeg | grep -q 'Class:.*ELF64'
+          readelf -h bin/ffmpeg | grep -q 'Machine:.*AArch64'
+          readelf -h bin/ffprobe | grep -q 'Class:.*ELF64'
+          readelf -h bin/ffprobe | grep -q 'Machine:.*AArch64'
+          curl --fail --location --retry 3 \
+            https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt \
+            --output bin/LGPL-2.1.txt
+      - name: Run project tests
+        run: python -m unittest discover -s tests -v
+      - name: Build debug APK
+        run: buildozer -v android debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ANIME-STUDIO-AI-APK
+          path: bin/*.apk
+          if-no-files-found: error
